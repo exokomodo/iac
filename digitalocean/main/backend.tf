@@ -25,5 +25,9 @@ terraform {
       source  = "digitalocean/digitalocean"
       version = "~> 2.113"
     }
+    porkbun = {
+      source  = "jianyuan/porkbun"
+      version = "~> 0.4"
+    }
   }
 }

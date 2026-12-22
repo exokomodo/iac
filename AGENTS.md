@@ -1,7 +1,8 @@
 # Terraform Coding Standards
 
-This repository manages Exokomodo DigitalOcean infrastructure using Terraform (`digitalocean`
-provider), with remote state in a private, versioned DigitalOcean Space (`exokomodo-tfstate`).
+This repository manages Exokomodo DigitalOcean and Porkbun DNS infrastructure using Terraform
+(`digitalocean` and `jianyuan/porkbun` providers), with remote state in a private, versioned
+DigitalOcean Space (`exokomodo-tfstate`).
 
 The DigitalOcean account is shared with another IaC repository, so resource names, VPC ranges, and
 SSH keys must not collide with resources outside this repo. Resources are assigned to the existing
@@ -68,6 +69,8 @@ Copy `.env.template` to `.env` (gitignored) and populate:
 - `DIGITALOCEAN_TOKEN` — custom-scoped Personal Access Token
 - `SPACES_ACCESS_KEY_ID` — Full Access Spaces access key
 - `SPACES_SECRET_ACCESS_KEY` — matching Spaces secret key
+- `PORKBUN_API_KEY` — Porkbun API key (`pk1_...`)
+- `PORKBUN_SECRET_KEY` — matching Porkbun secret API key (`sk1_...`)
 
 Both the Makefile and `bootstrap/digitalocean-state.bash` read `.env` safely line-by-line without
 `source`/`eval` and without overwriting variables already set in the environment. The Makefile maps
@@ -87,8 +90,8 @@ Four workflows live in `.github/workflows/`:
 | `apply.yml` | push to `main`, manual | Plans and applies in one job using `production` environment secrets |
 | `codeql.yml` | PR to `main`, push to `main`, weekly, manual | CodeQL on `actions` only (workflows; CodeQL has no HCL analyzer) |
 
-`plan.yml` and `apply.yml` read `DIGITALOCEAN_TOKEN`, `SPACES_ACCESS_KEY_ID`, and
-`SPACES_SECRET_ACCESS_KEY` from the `production`
+`plan.yml` and `apply.yml` read `DIGITALOCEAN_TOKEN`, `SPACES_ACCESS_KEY_ID`,
+`SPACES_SECRET_ACCESS_KEY`, `PORKBUN_API_KEY`, and `PORKBUN_SECRET_KEY` from the `production`
 GitHub environment. DigitalOcean does not offer native GitHub Actions OIDC federation.
 
 Never upload a planfile as a workflow artifact: it embeds configuration and state, and artifacts in
@@ -109,6 +112,33 @@ platform; regenerate with `gmake lock` whenever adding or bumping a provider.
 - **Markdown**: `markdownlint-cli2` enforces `.markdownlint.yaml` (two-space indents, 120-column
   prose, tables exempt). Run `gmake fix/markdown` for auto-fixable issues.
 - **Formatting**: `terraform fmt -recursive` via `gmake format` / `gmake check/format`.
+
+## Putting a website on the Droplet
+
+Use [jamesaorson/ursinia.net](https://github.com/jamesaorson/ursinia.net) as the reference. Read these
+before setting up a site:
+
+- `README.md`, "Deployment" and "First-time setup": the overall flow
+- `.github/workflows/deploy.yml`: GitHub Actions connects over SSH, installs missing packages, clones
+  the site repo on first run, and runs `make deploy` on the host
+- `Makefile`, the `deploy*` targets: render, publish to `/var/www/<site>`, configure and reload nginx,
+  issue the certificate (`deploy/tls`), and check the host (`deploy/doctor`)
+- `etc/nginx/`: HTTP and HTTPS site templates
+
+What belongs where:
+
+- **This repo**: the Droplet, firewall, and DNS. Site content, nginx config, and deploy workflows live
+  in the site's own repo. Do not add them to `setup-droplet.bash.tftpl`: changing cloud-init user data
+  replaces the Droplet.
+- **DNS**: add an `A` record to `digitalocean/main/dns.tf` with
+  `content = module.droplet.public_ip_address`, and apply it before issuing a certificate. The apex and
+  `www` of `exokomodo.com` serve GitHub Pages; do not repoint them unless asked.
+
+What differs from ursinia.net:
+
+- The SSH user is `exokomodo`, not `jamesaorson`. It already has passwordless `sudo`.
+- Give each site its own deploy key, checkout (`/srv/<site>`), web root, and nginx `server_name`, so
+  several sites can share the Droplet. Never put the operator key (`~/.ssh/id_exokomodo_do`) in CI.
 
 ## Plan locally, apply through CI
 
