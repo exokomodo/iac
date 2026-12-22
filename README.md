@@ -18,7 +18,7 @@ bootstrap/           private DigitalOcean Spaces state bucket script and recover
 `digitalocean/main/` provisions:
 
 - Dedicated operator SSH key (`~/.ssh/id_exokomodo_do.pub`)
-- Ubuntu 24.04 x64 Droplet (`exokomodo-main`, `s-1vcpu-2gb`, `nyc3`) with monitoring enabled
+- Ubuntu 24.04 x64 Droplet (`vigil`, `s-1vcpu-2gb`, `nyc3`) with monitoring enabled
 - Dedicated VPC (`10.201.0.0/20`)
 - Static Reserved IP (`prevent_destroy = true`)
 - Cloud Firewall allowing inbound TCP `22` (SSH), `80` (HTTP), and `443` (HTTPS), plus explicit outbound TCP/UDP/ICMP
