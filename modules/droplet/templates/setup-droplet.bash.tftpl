@@ -28,8 +28,11 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin prohibit-password
 EOF
+# Ubuntu 24.04 socket-activates ssh: until the first connection /run/sshd does not exist, which
+# fails `sshd -t`, and ssh.service is inactive, which fails a plain reload.
+install -d -m 0755 /run/sshd
 sshd -t
-systemctl reload ssh || systemctl reload sshd
+systemctl try-reload-or-restart ssh
 
 # -- 3. Security updates ---------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
