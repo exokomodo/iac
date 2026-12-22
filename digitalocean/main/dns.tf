@@ -45,6 +45,12 @@ locals {
       content   = "edu-wfzrb.ondigitalocean.app"
       ttl       = 600
     }
+    "vigil/A" = {
+      subdomain = "vigil"
+      type      = "A"
+      content   = module.droplet.public_ip_address
+      ttl       = 600
+    }
     "www/CNAME" = {
       subdomain = "www"
       type      = "CNAME"
