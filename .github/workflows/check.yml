@@ -1,0 +1,72 @@
+# Formatting, linting, Markdown and validation.
+# Deliberately needs NO DigitalOcean credentials: every step reads files and provider
+# schemas only. `make check/validate` inits with -backend=false, so it contacts no Space
+# and assumes no identity.
+name: Check
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+defaults:
+  run:
+    shell: bash
+permissions:
+  contents: read
+env:
+  # Must satisfy required_version in digitalocean/main/backend.tf.
+  TERRAFORM_VERSION: "1.16.0"
+jobs:
+  check-terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          # The wrapper rewrites terraform's exit codes, breaking `make plan` exit 2 handling.
+          terraform_wrapper: false
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v6
+
+      - name: Check formatting
+        run: |
+          make check/format
+
+      - name: Lint
+        env:
+          # tflint --init fetches its ruleset from the GitHub API.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          make check/lint
+
+      - name: Validate
+        run: |
+          make check/validate
+
+  check-markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: |
+          npm ci
+
+      - name: Lint Markdown
+        run: |
+          make check/markdown

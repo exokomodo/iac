@@ -1,0 +1,12 @@
+{
+  "name": "iac",
+  "private": true,
+  "description": "Node tooling for the exokomodo/iac repository. Markdown linting only.",
+  "scripts": {
+    "check:markdown": "markdownlint-cli2 \"**/*.md\" \"!node_modules\" \"!.claude\" \"!**/.terraform\"",
+    "fix:markdown": "markdownlint-cli2 --fix \"**/*.md\" \"!node_modules\" \"!.claude\" \"!**/.terraform\""
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.24.2"
+  }
+}

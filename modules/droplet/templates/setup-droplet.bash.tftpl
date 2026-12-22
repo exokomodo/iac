@@ -1,0 +1,38 @@
+#!/bin/bash
+# Cloud-init bootstrap script for a hardened Ubuntu 24.04 DigitalOcean Droplet.
+#
+# Rendered by templatefile() in main.tf:
+#     $${name}    Terraform substitutes this at plan time
+#     $$${name}   renders to a literal $${name} -- the shell expands it at run time
+set -euo pipefail
+
+readonly ADMIN_USER="${admin_username}"
+
+# -- 1. Non-root sudo user -------------------------------------------------
+if ! id "$${ADMIN_USER}" >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash --groups sudo "$${ADMIN_USER}"
+  printf '%s ALL=(ALL) NOPASSWD:ALL\n' "$${ADMIN_USER}" > "/etc/sudoers.d/90-$${ADMIN_USER}"
+  chmod 0440 "/etc/sudoers.d/90-$${ADMIN_USER}"
+fi
+
+if [ -f /root/.ssh/authorized_keys ]; then
+  install -d -m 0700 -o "$${ADMIN_USER}" -g "$${ADMIN_USER}" "/home/$${ADMIN_USER}/.ssh"
+  install -m 0600 -o "$${ADMIN_USER}" -g "$${ADMIN_USER}" \
+    /root/.ssh/authorized_keys "/home/$${ADMIN_USER}/.ssh/authorized_keys"
+fi
+
+# -- 2. SSH hardening ------------------------------------------------------
+install -d -m 0755 /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/99-hardening.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+EOF
+sshd -t
+systemctl reload ssh || systemctl reload sshd
+
+# -- 3. Security updates ---------------------------------------------------
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq unattended-upgrades
+systemctl enable --now unattended-upgrades
