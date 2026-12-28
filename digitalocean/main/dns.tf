@@ -51,6 +51,12 @@ locals {
       content   = module.droplet.public_ip_address
       ttl       = 600
     }
+    "vigil-trial/A" = {
+      subdomain = "vigil-trial"
+      type      = "A"
+      content   = module.vigil_server.public_ip_address
+      ttl       = 600
+    }
     "www/CNAME" = {
       subdomain = "www"
       type      = "CNAME"

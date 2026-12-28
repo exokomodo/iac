@@ -21,6 +21,9 @@ data "digitalocean_project" "this" {
 }
 
 resource "digitalocean_project_resources" "this" {
-  project   = data.digitalocean_project.this.id
-  resources = module.droplet.project_resource_urns
+  project = data.digitalocean_project.this.id
+  resources = concat(
+    module.droplet.project_resource_urns,
+    module.vigil_server.project_resource_urns,
+  )
 }

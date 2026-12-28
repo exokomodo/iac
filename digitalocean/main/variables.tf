@@ -54,3 +54,29 @@ variable "allowed_ssh_cidrs" {
   type        = list(string)
   default     = ["0.0.0.0/0", "::/0"]
 }
+
+variable "vigil_server_name" {
+  description = "Hostname and resource prefix for the Droplet that runs vigil-server."
+  type        = string
+  default     = "vigil-trial"
+}
+
+# Must not overlap with var.vpc_ip_range or with a VPC of the other repository in this account.
+variable "vigil_server_vpc_ip_range" {
+  description = "RFC1918 CIDR range for the dedicated VPC of the vigil-server Droplet."
+  type        = string
+  default     = "10.203.0.0/20"
+}
+
+# vigil-server was measured at about 110 MB. It is installed from a package, not built on the Droplet.
+variable "vigil_server_droplet_size" {
+  description = "DigitalOcean Droplet size slug for vigil-server."
+  type        = string
+  default     = "s-1vcpu-1gb"
+}
+
+variable "vigil_server_setup_ssh_public_key" {
+  description = "SSH public key for setting up vigil-server. It opens the vigil-server Droplet only. Public half only."
+  type        = string
+  default     = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBXeft5iLfcLB0mDHYDan3YkNNk+ZEGq9kHVZWcXXrwW vigil-trial-setup"
+}

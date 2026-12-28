@@ -140,6 +140,12 @@ What differs from ursinia.net:
 - Give each site its own deploy key, checkout (`/srv/<site>`), web root, and nginx `server_name`, so
   several sites can share the Droplet. Never put the operator key (`~/.ssh/id_exokomodo_do`) in CI.
 
+## The vigil-server Droplet
+
+`digitalocean/main/vigil-server.tf` is a Droplet of its own, because it holds records of people who use Vigil. Do not put
+websites, deploy keys or other services on it. Its database and keys are on its own disk, so a plan that replaces it
+deletes them: changing `modules/droplet/templates/setup-droplet.bash.tftpl` does that to both Droplets.
+
 ## Plan locally, apply through CI
 
 State is shared. Plan locally to review changes, then merge to `main` so `apply.yml` plans and

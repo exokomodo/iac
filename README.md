@@ -23,8 +23,10 @@ bootstrap/           private DigitalOcean Spaces state bucket script and recover
 - Static Reserved IP (`prevent_destroy = true`)
 - Cloud Firewall allowing inbound TCP `22` (SSH), `80` (HTTP), and `443` (HTTPS), plus explicit outbound TCP/UDP/ICMP
 - Porkbun DNS records for `exokomodo.com` (`digitalocean/main/dns.tf`)
+- A second Ubuntu 24.04 Droplet (`vigil-trial`, `s-1vcpu-1gb`) with its own VPC (`10.203.0.0/20`), Reserved IP and
+  firewall, for a trial of `vigil-server` at `vigil-trial.exokomodo.com` (`digitalocean/main/vigil-server.tf`)
 
-The Droplet and Reserved IP are assigned to the existing `exokomodo` DigitalOcean Project, which is
+The Droplets and Reserved IPs are assigned to the existing `exokomodo` DigitalOcean Project, which is
 looked up by name and not managed here.
 
 Cloud-init creates the non-root sudo user `exokomodo`, copies the authorized SSH key, disables SSH
