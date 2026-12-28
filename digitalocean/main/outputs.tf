@@ -32,3 +32,13 @@ output "project_id" {
   description = "ID of the DigitalOcean Project containing this stack's resources."
   value       = data.digitalocean_project.this.id
 }
+
+output "vigil_server_public_ip" {
+  description = "Static Reserved IPv4 address of the vigil-server Droplet."
+  value       = module.vigil_server.public_ip_address
+}
+
+output "vigil_server_ssh_command" {
+  description = "SSH command to connect to the vigil-server Droplet using the dedicated operator key."
+  value       = "ssh -i ~/.ssh/id_exokomodo_do ${var.droplet_admin_username}@${module.vigil_server.public_ip_address}"
+}
