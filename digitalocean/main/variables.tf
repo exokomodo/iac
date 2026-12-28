@@ -74,3 +74,9 @@ variable "vigil_server_droplet_size" {
   type        = string
   default     = "s-1vcpu-1gb"
 }
+
+variable "vigil_server_setup_ssh_public_key" {
+  description = "SSH public key for setting up vigil-server. It opens the vigil-server Droplet only. Public half only."
+  type        = string
+  default     = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBXeft5iLfcLB0mDHYDan3YkNNk+ZEGq9kHVZWcXXrwW vigil-trial-setup"
+}
